@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Province {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  districts District[]
+}
+
+model District {
+  id                  Int                  @id @default(autoincrement())
+  name                String
+  province            Province             @relation(fields: [provinceId], references: [id])
+  provinceId          Int
+  administrativePosts AdministrativePost[]
+
+  @@unique([name, provinceId])
+}
+
+model AdministrativePost {
+  id          Int          @id @default(autoincrement())
+  name        String
+  district    District     @relation(fields: [districtId], references: [id])
+  districtId  Int
+  gasStations GasStation[]
+
+  @@unique([name, districtId])
+}
+
+model GasStation {
+  id                   Int                @id @default(autoincrement())
+  name                 String
+  administrativePost   AdministrativePost @relation(fields: [administrativePostId], references: [id])
+  administrativePostId Int
+  stationManagers      StationManager[]
+  rents                Rent[]
+  payments             Payment[]
+  fines                Fine[]
+  fuelPrices           FuelPrice[]
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+}
+
+model Manager {
+  id              Int              @id @default(autoincrement())
+  name            String
+  email           String           @unique
+  phone           String?
+  stationManagers StationManager[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model StationManager {
+  id           Int        @id @default(autoincrement())
+  gasStation   GasStation @relation(fields: [gasStationId], references: [id])
+  gasStationId Int
+  manager      Manager    @relation(fields: [managerId], references: [id])
+  managerId    Int
+  startDate    DateTime
+  endDate      DateTime?
+  payments     Payment[]
+
+  @@unique([gasStationId, managerId, startDate])
+}
+
+model Rent {
+  id           Int        @id @default(autoincrement())
+  amount       Float
+  startDate    DateTime
+  endDate      DateTime?
+  gasStation   GasStation @relation(fields: [gasStationId], references: [id])
+  gasStationId Int
+  createdAt    DateTime   @default(now())
+
+  @@unique([gasStationId, startDate])
+}
+
+model Payment {
+  id               Int            @id @default(autoincrement())
+  amount           Float
+  paymentDate      DateTime
+  month            Int
+  year             Int
+  gasStation       GasStation     @relation(fields: [gasStationId], references: [id])
+  gasStationId     Int
+  stationManager   StationManager @relation(fields: [stationManagerId], references: [id])
+  stationManagerId Int
+  fine             Fine?
+  paymentProofUrl  String?
+  createdAt        DateTime       @default(now())
+
+  @@unique([gasStationId, month, year])
+}
+
+model Fine {
+  id           Int     @id @default(autoincrement())
+  amount       Float
+  reason       String
+  payment      Payment @relation(fields: [paymentId], references: [id])
+  paymentId    Int     @unique
+  gasStation   GasStation @relation(fields: [gasStationId], references: [id])
+  gasStationId Int
+  createdAt    DateTime @default(now())
+}
+
+enum FuelType {
+  GASOLINE
+  DIESEL
+}
+
+model FuelPrice {
+  id           Int        @id @default(autoincrement())
+  fuelType     FuelType
+  price        Float
+  startDate    DateTime   @default(now())
+  endDate      DateTime?
+  gasStation   GasStation @relation(fields: [gasStationId], references: [id])
+  gasStationId Int
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([gasStationId, fuelType, startDate])
+}

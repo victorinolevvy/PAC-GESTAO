@@ -1,0 +1,26 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.fineRoutes = exports.paymentRoutes = exports.rentRoutes = exports.fuelPriceRoutes = exports.stationManagerRoutes = exports.managerRoutes = exports.gasStationRoutes = exports.administrativePostRoutes = exports.districtRoutes = exports.provinceRoutes = void 0;
+var province_routes_1 = require("./province.routes");
+Object.defineProperty(exports, "provinceRoutes", { enumerable: true, get: function () { return __importDefault(province_routes_1).default; } });
+var district_routes_1 = require("./district.routes");
+Object.defineProperty(exports, "districtRoutes", { enumerable: true, get: function () { return __importDefault(district_routes_1).default; } });
+var administrativePost_routes_1 = require("./administrativePost.routes");
+Object.defineProperty(exports, "administrativePostRoutes", { enumerable: true, get: function () { return __importDefault(administrativePost_routes_1).default; } });
+var gasStation_routes_1 = require("./gasStation.routes");
+Object.defineProperty(exports, "gasStationRoutes", { enumerable: true, get: function () { return __importDefault(gasStation_routes_1).default; } });
+var manager_routes_1 = require("./manager.routes");
+Object.defineProperty(exports, "managerRoutes", { enumerable: true, get: function () { return __importDefault(manager_routes_1).default; } });
+var stationManager_routes_1 = require("./stationManager.routes");
+Object.defineProperty(exports, "stationManagerRoutes", { enumerable: true, get: function () { return __importDefault(stationManager_routes_1).default; } });
+var fuelPrice_routes_1 = require("./fuelPrice.routes");
+Object.defineProperty(exports, "fuelPriceRoutes", { enumerable: true, get: function () { return __importDefault(fuelPrice_routes_1).default; } });
+var rent_routes_1 = require("./rent.routes");
+Object.defineProperty(exports, "rentRoutes", { enumerable: true, get: function () { return __importDefault(rent_routes_1).default; } });
+var payment_routes_1 = require("./payment.routes");
+Object.defineProperty(exports, "paymentRoutes", { enumerable: true, get: function () { return __importDefault(payment_routes_1).default; } });
+var fine_routes_1 = require("./fine.routes");
+Object.defineProperty(exports, "fineRoutes", { enumerable: true, get: function () { return __importDefault(fine_routes_1).default; } });

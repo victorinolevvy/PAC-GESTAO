@@ -1,0 +1,10 @@
+export { default as provinceRoutes } from './province.routes';
+export { default as districtRoutes } from './district.routes';
+export { default as administrativePostRoutes } from './administrativePost.routes';
+export { default as gasStationRoutes } from './gasStation.routes';
+export { default as managerRoutes } from './manager.routes';
+export { default as stationManagerRoutes } from './stationManager.routes';
+export { default as fuelPriceRoutes } from './fuelPrice.routes';
+export { default as rentRoutes } from './rent.routes';
+export { default as paymentRoutes } from './payment.routes';
+export { default as fineRoutes } from './fine.routes';
