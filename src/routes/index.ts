@@ -8,3 +8,6 @@ export { default as fuelPriceRoutes } from './fuelPrice.routes';
 export { default as rentRoutes } from './rent.routes';
 export { default as paymentRoutes } from './payment.routes';
 export { default as fineRoutes } from './fine.routes';
+export { default as reportRoutes } from './report.routes';
+export { default as fineConfigurationRoutes } from './fineConfiguration.routes';
+export { default as taskRoutes } from './task.routes';

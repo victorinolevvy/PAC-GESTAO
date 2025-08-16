@@ -110,8 +110,8 @@ model Fine {
   id           Int     @id @default(autoincrement())
   amount       Float
   reason       String
-  payment      Payment @relation(fields: [paymentId], references: [id])
-  paymentId    Int     @unique
+  payment      Payment? @relation(fields: [paymentId], references: [id])
+  paymentId    Int?     @unique
   gasStation   GasStation @relation(fields: [gasStationId], references: [id])
   gasStationId Int
   createdAt    DateTime @default(now())
@@ -134,4 +134,13 @@ model FuelPrice {
   updatedAt    DateTime   @updatedAt
 
   @@unique([gasStationId, fuelType, startDate])
+}
+
+model FineConfiguration {
+  id              Int     @id @default(autoincrement())
+  daysAfterDueDate Int     @unique
+  percentage      Float
+  isActive        Boolean @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }

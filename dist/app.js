@@ -20,6 +20,9 @@ app.use('/fuel-prices', routes_1.fuelPriceRoutes);
 app.use('/rents', routes_1.rentRoutes);
 app.use('/payments', routes_1.paymentRoutes);
 app.use('/fines', routes_1.fineRoutes);
+app.use('/reports', routes_1.reportRoutes);
+app.use('/fine-configurations', routes_1.fineConfigurationRoutes);
+app.use('/tasks', routes_1.taskRoutes);
 app.get('/', (req, res) => {
     res.send('Hello, World!');
 });

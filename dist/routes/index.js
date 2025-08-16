@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.fineRoutes = exports.paymentRoutes = exports.rentRoutes = exports.fuelPriceRoutes = exports.stationManagerRoutes = exports.managerRoutes = exports.gasStationRoutes = exports.administrativePostRoutes = exports.districtRoutes = exports.provinceRoutes = void 0;
+exports.taskRoutes = exports.fineConfigurationRoutes = exports.reportRoutes = exports.fineRoutes = exports.paymentRoutes = exports.rentRoutes = exports.fuelPriceRoutes = exports.stationManagerRoutes = exports.managerRoutes = exports.gasStationRoutes = exports.administrativePostRoutes = exports.districtRoutes = exports.provinceRoutes = void 0;
 var province_routes_1 = require("./province.routes");
 Object.defineProperty(exports, "provinceRoutes", { enumerable: true, get: function () { return __importDefault(province_routes_1).default; } });
 var district_routes_1 = require("./district.routes");
@@ -24,3 +24,9 @@ var payment_routes_1 = require("./payment.routes");
 Object.defineProperty(exports, "paymentRoutes", { enumerable: true, get: function () { return __importDefault(payment_routes_1).default; } });
 var fine_routes_1 = require("./fine.routes");
 Object.defineProperty(exports, "fineRoutes", { enumerable: true, get: function () { return __importDefault(fine_routes_1).default; } });
+var report_routes_1 = require("./report.routes");
+Object.defineProperty(exports, "reportRoutes", { enumerable: true, get: function () { return __importDefault(report_routes_1).default; } });
+var fineConfiguration_routes_1 = require("./fineConfiguration.routes");
+Object.defineProperty(exports, "fineConfigurationRoutes", { enumerable: true, get: function () { return __importDefault(fineConfiguration_routes_1).default; } });
+var task_routes_1 = require("./task.routes");
+Object.defineProperty(exports, "taskRoutes", { enumerable: true, get: function () { return __importDefault(task_routes_1).default; } });

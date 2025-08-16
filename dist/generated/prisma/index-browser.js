@@ -170,6 +170,14 @@ exports.Prisma.FuelPriceScalarFieldEnum = {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
+exports.Prisma.FineConfigurationScalarFieldEnum = {
+    id: 'id',
+    daysAfterDueDate: 'daysAfterDueDate',
+    percentage: 'percentage',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
 exports.Prisma.SortOrder = {
     asc: 'asc',
     desc: 'desc'
@@ -196,7 +204,8 @@ exports.Prisma.ModelName = {
     Rent: 'Rent',
     Payment: 'Payment',
     Fine: 'Fine',
-    FuelPrice: 'FuelPrice'
+    FuelPrice: 'FuelPrice',
+    FineConfiguration: 'FineConfiguration'
 };
 /**
  * This is a stub Prisma Client that will error at runtime if called.
