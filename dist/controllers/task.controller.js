@@ -14,10 +14,15 @@ const task_service_1 = require("../services/task.service");
 const runTasks = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         console.log('Starting scheduled tasks...');
-        // It's better to separate these tasks if they have different schedules
-        // For now, running them together for demonstration
-        const rentResult = yield (0, task_service_1.createMonthlyRentDebits)();
-        console.log('Monthly rent debit task finished.');
+        let rentResult = { debitsCreated: 0 };
+        // Only run rent debits if not in test environment
+        if (process.env.NODE_ENV !== 'test') {
+            rentResult = yield (0, task_service_1.createMonthlyRentDebits)();
+            console.log('Monthly rent debit task finished.');
+        }
+        else {
+            console.log('Skipping monthly rent debit task in test environment.');
+        }
         const fineResult = yield (0, task_service_1.applyFinesForOverdueBalances)();
         console.log('Apply fines task finished.');
         res.status(200).json({

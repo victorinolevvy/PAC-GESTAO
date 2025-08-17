@@ -77,61 +77,76 @@ const applyFinesForOverdueBalances = () => __awaiter(void 0, void 0, void 0, fun
     const gasStations = yield prisma.gasStation.findMany();
     const fineConfigs = yield prisma.fineConfiguration.findMany({
         where: { isActive: true },
-        orderBy: { daysAfterDueDate: 'asc' },
+        orderBy: { daysAfterDueDate: 'desc' }, // Start with the highest tier
     });
+    if (fineConfigs.length === 0) {
+        console.log("No active fine configurations found. No fines will be applied.");
+        return { finesApplied: 0 };
+    }
     let finesApplied = 0;
     for (const station of gasStations) {
         const balance = yield (0, transaction_service_1.getGasStationBalance)(station.id);
         if (balance >= 0) {
             continue; // Account is not in debt
         }
-        // We need to determine which month's rent is overdue.
-        // Let's check for last month's rent debit.
-        const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-        const lastMonthYear = lastMonth.getFullYear();
-        const lastMonthMonth = lastMonth.getMonth() + 1;
+        // Correctly identify the principal debt by finding last month's rent debit.
+        const lastMonth = new Date();
+        lastMonth.setMonth(lastMonth.getMonth() - 1);
+        const rentDebitDescription = `Aluguer Mensal - ${lastMonth.getMonth() + 1}/${lastMonth.getFullYear()}`;
         const rentDebit = yield prisma.transaction.findFirst({
             where: {
                 gasStationId: station.id,
                 type: prisma_1.TransactionType.DEBIT,
-                description: `Aluguer Mensal - ${lastMonthMonth}/${lastMonthYear}`,
-            }
+                description: rentDebitDescription,
+            },
         });
         if (!rentDebit) {
-            // No rent debit found for last month, can't apply a fine for it.
+            console.log(`No rent debit matching '${rentDebitDescription}' found for station ${station.id}. Skipping fine.`);
+            continue; // No principal debt found for last month
+        }
+        const principalDebt = rentDebit.amount;
+        // Due date for last month's rent was the 5th of the current month.
+        const daysOverdue = today.getDate() - 5;
+        if (daysOverdue <= 0) {
             continue;
         }
-        const daysOverdue = Math.floor((today.getTime() - dueDateThisMonth.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-        // Find the latest applicable fine configuration
-        const applicableFineConfig = fineConfigs
-            .filter(config => daysOverdue >= config.daysAfterDueDate)
-            .pop();
-        if (!applicableFineConfig) {
-            continue; // No fine rule for this level of delay
+        // Find the highest applicable fine tier that hasn't been applied yet.
+        for (const fineConfig of fineConfigs) {
+            if (daysOverdue >= fineConfig.daysAfterDueDate) {
+                const fineDescription = `Multa por ${fineConfig.daysAfterDueDate} dias de atraso`;
+                // Check if this specific fine has already been applied this month
+                const existingFine = yield prisma.transaction.findFirst({
+                    where: {
+                        gasStationId: station.id,
+                        type: prisma_1.TransactionType.DEBIT,
+                        description: fineDescription,
+                        date: {
+                            gte: new Date(today.getFullYear(), today.getMonth(), 1),
+                        },
+                    },
+                });
+                if (!existingFine) {
+                    // Calculate fine based on the principal debt, not the total balance
+                    const fineAmount = principalDebt * (fineConfig.percentage / 100);
+                    yield prisma.transaction.create({
+                        data: {
+                            gasStationId: station.id,
+                            type: prisma_1.TransactionType.DEBIT,
+                            amount: fineAmount,
+                            description: fineDescription,
+                            date: today,
+                        },
+                    });
+                    finesApplied++;
+                    // Break after applying the highest applicable fine to avoid multiple fines on the same day
+                    break;
+                }
+                else {
+                    // If the highest tier fine was already applied, don't apply lower tiers.
+                    break;
+                }
+            }
         }
-        // Check if a fine for this period has already been applied
-        const fineDescription = `Multa por atraso - ${lastMonthMonth}/${lastMonthYear}`;
-        const existingFine = yield prisma.transaction.findFirst({
-            where: {
-                gasStationId: station.id,
-                type: prisma_1.TransactionType.DEBIT,
-                description: fineDescription,
-            },
-        });
-        if (existingFine) {
-            continue; // Fine already applied for this period
-        }
-        const fineAmount = rentDebit.amount * (applicableFineConfig.percentage / 100);
-        yield prisma.transaction.create({
-            data: {
-                gasStationId: station.id,
-                type: prisma_1.TransactionType.DEBIT,
-                amount: fineAmount,
-                description: fineDescription,
-                date: today,
-            },
-        });
-        finesApplied++;
     }
     console.log(`Applied ${finesApplied} fines for overdue balances.`);
     return { finesApplied };
