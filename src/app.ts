@@ -1,5 +1,5 @@
 import express from 'express';
-import { provinceRoutes, districtRoutes, administrativePostRoutes, gasStationRoutes, managerRoutes, stationManagerRoutes, fuelPriceRoutes, rentRoutes, paymentRoutes, fineRoutes, reportRoutes, fineConfigurationRoutes, taskRoutes } from './routes';
+import { provinceRoutes, districtRoutes, administrativePostRoutes, gasStationRoutes, managerRoutes, stationManagerRoutes, fuelPriceRoutes, rentRoutes, transactionRoutes, reportRoutes, fineConfigurationRoutes, taskRoutes } from './routes';
 import uploadConfig from './config/multer';
 
 const app = express();
@@ -16,8 +16,7 @@ app.use('/managers', managerRoutes);
 app.use('/station-managers', stationManagerRoutes);
 app.use('/fuel-prices', fuelPriceRoutes);
 app.use('/rents', rentRoutes);
-app.use('/payments', paymentRoutes);
-app.use('/fines', fineRoutes);
+app.use('/transactions', transactionRoutes);
 app.use('/reports', reportRoutes);
 app.use('/fine-configurations', fineConfigurationRoutes);
 app.use('/tasks', taskRoutes);

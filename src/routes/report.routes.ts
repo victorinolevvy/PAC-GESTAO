@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import * as reportController from '../controllers/report.controller';
+import { getTransactionReport } from '../controllers/report.controller';
 
 const router = Router();
 
-router.get('/payments', reportController.generatePaymentsReport);
+router.get('/:gasStationId', getTransactionReport);
 
 export default router;

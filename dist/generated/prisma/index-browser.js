@@ -141,24 +141,17 @@ exports.Prisma.RentScalarFieldEnum = {
     gasStationId: 'gasStationId',
     createdAt: 'createdAt'
 };
-exports.Prisma.PaymentScalarFieldEnum = {
+exports.Prisma.TransactionScalarFieldEnum = {
     id: 'id',
-    amount: 'amount',
-    paymentDate: 'paymentDate',
-    month: 'month',
-    year: 'year',
     gasStationId: 'gasStationId',
-    stationManagerId: 'stationManagerId',
+    date: 'date',
+    type: 'type',
+    description: 'description',
+    amount: 'amount',
     paymentProofUrl: 'paymentProofUrl',
-    createdAt: 'createdAt'
-};
-exports.Prisma.FineScalarFieldEnum = {
-    id: 'id',
-    amount: 'amount',
-    reason: 'reason',
-    paymentId: 'paymentId',
-    gasStationId: 'gasStationId',
-    createdAt: 'createdAt'
+    stationManagerId: 'stationManagerId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
 };
 exports.Prisma.FuelPriceScalarFieldEnum = {
     id: 'id',
@@ -190,6 +183,10 @@ exports.Prisma.NullsOrder = {
     first: 'first',
     last: 'last'
 };
+exports.TransactionType = exports.$Enums.TransactionType = {
+    DEBIT: 'DEBIT',
+    CREDIT: 'CREDIT'
+};
 exports.FuelType = exports.$Enums.FuelType = {
     GASOLINE: 'GASOLINE',
     DIESEL: 'DIESEL'
@@ -202,8 +199,7 @@ exports.Prisma.ModelName = {
     Manager: 'Manager',
     StationManager: 'StationManager',
     Rent: 'Rent',
-    Payment: 'Payment',
-    Fine: 'Fine',
+    Transaction: 'Transaction',
     FuelPrice: 'FuelPrice',
     FineConfiguration: 'FineConfiguration'
 };

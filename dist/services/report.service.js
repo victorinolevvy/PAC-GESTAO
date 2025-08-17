@@ -12,80 +12,76 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generatePaymentsPdf = void 0;
+exports.generateTransactionReportPDF = void 0;
 const prisma_1 = require("../generated/prisma");
 const pdfkit_1 = __importDefault(require("pdfkit"));
+const transaction_service_1 = require("./transaction.service");
 const prisma = new prisma_1.PrismaClient();
-const generatePaymentsPdf = (_a) => __awaiter(void 0, [_a], void 0, function* ({ startDate, endDate, gasStationId, }) {
-    const where = {};
-    if (startDate)
-        where.paymentDate = Object.assign(Object.assign({}, where.paymentDate), { gte: startDate });
-    if (endDate)
-        where.paymentDate = Object.assign(Object.assign({}, where.paymentDate), { lte: endDate });
-    if (gasStationId)
-        where.gasStationId = gasStationId;
-    const payments = yield prisma.payment.findMany({
-        where,
+const generateTransactionReportPDF = (gasStationId) => __awaiter(void 0, void 0, void 0, function* () {
+    const gasStation = yield prisma.gasStation.findUnique({
+        where: { id: gasStationId },
         include: {
-            gasStation: true,
-            stationManager: {
-                include: {
-                    manager: true,
-                },
-            },
-        },
-        orderBy: {
-            paymentDate: 'asc',
-        },
+            transactions: {
+                orderBy: {
+                    date: 'asc'
+                }
+            }
+        }
     });
+    if (!gasStation) {
+        throw new Error('Gas station not found');
+    }
+    const balance = yield (0, transaction_service_1.getGasStationBalance)(gasStationId);
     const doc = new pdfkit_1.default({ margin: 50 });
-    generateHeader(doc);
-    generatePaymentsTable(doc, payments);
-    generateFooter(doc);
-    return doc;
-});
-exports.generatePaymentsPdf = generatePaymentsPdf;
-function generateHeader(doc) {
-    doc
-        .fontSize(20)
-        .text('Relatório de Pagamentos', { align: 'center' })
-        .moveDown();
-}
-function generatePaymentsTable(doc, payments) {
-    const tableTop = 150;
-    const itemTopMargin = 15;
-    doc.font('Helvetica-Bold');
-    const headers = ['Data', 'Posto', 'Gestor', 'Valor', 'Mês/Ano'];
-    const columnWidths = [100, 120, 120, 80, 80];
+    const buffers = [];
+    doc.on('data', buffers.push.bind(buffers));
+    // Header
+    doc.fontSize(20).text(`Transaction Report for ${gasStation.name}`, { align: 'center' });
+    doc.moveDown();
+    // Summary
+    doc.fontSize(14).text('Summary', { underline: true });
+    doc.fontSize(12).text(`Report Generation Date: ${new Date().toLocaleDateString()}`);
+    doc.text(`Current Balance: ${balance.toFixed(2)} MZN`);
+    doc.moveDown(2);
+    // Table Header
+    const tableTop = doc.y;
+    doc.fontSize(12);
+    const headers = ['Date', 'Description', 'Type', 'Amount (MZN)'];
+    const columnWidths = [100, 250, 80, 100];
     let startX = 50;
+    doc.font('Helvetica-Bold');
     headers.forEach((header, i) => {
-        doc.text(header, startX, tableTop);
+        doc.text(header, startX, tableTop, { width: columnWidths[i], align: 'left' });
         startX += columnWidths[i];
     });
-    doc.moveTo(50, tableTop + itemTopMargin).lineTo(550, tableTop + itemTopMargin).stroke();
     doc.font('Helvetica');
-    let currentY = tableTop + itemTopMargin * 2;
-    payments.forEach(payment => {
+    doc.moveDown();
+    const tableBottom = doc.y;
+    doc.strokeColor("#aaaaaa").moveTo(50, tableBottom).lineTo(550, tableBottom).stroke();
+    // Table Rows
+    gasStation.transactions.forEach(transaction => {
+        const rowY = doc.y + 5;
         startX = 50;
-        const row = [
-            new Date(payment.paymentDate).toLocaleDateString(),
-            payment.gasStation.name,
-            payment.stationManager.manager.name,
-            payment.amount.toFixed(2),
-            `${payment.month}/${payment.year}`,
+        const rowData = [
+            new Date(transaction.date).toLocaleDateString(),
+            transaction.description,
+            transaction.type,
+            transaction.amount.toFixed(2)
         ];
-        row.forEach((text, i) => {
-            doc.text(text, startX, currentY);
+        rowData.forEach((cell, i) => {
+            const color = transaction.type === prisma_1.TransactionType.CREDIT ? 'green' : 'red';
+            doc.fillColor(color).text(cell, startX, rowY, { width: columnWidths[i], align: 'left' });
             startX += columnWidths[i];
         });
-        currentY += itemTopMargin * 2;
+        doc.fillColor('black'); // Reset color
+        doc.moveDown();
+        const lineY = doc.y + 2;
+        doc.strokeColor("#dddddd").moveTo(50, lineY).lineTo(550, lineY).stroke();
     });
-}
-function generateFooter(doc) {
-    doc
-        .fontSize(10)
-        .text('Relatório gerado pela plataforma PAC-GESTAO.', 50, 700, {
-        align: 'center',
-        width: 500,
+    doc.end();
+    return new Promise((resolve, reject) => {
+        doc.on('end', () => resolve(Buffer.concat(buffers)));
+        doc.on('error', reject);
     });
-}
+});
+exports.generateTransactionReportPDF = generateTransactionReportPDF;

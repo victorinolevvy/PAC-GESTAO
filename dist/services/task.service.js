@@ -9,20 +9,18 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.applyFinesForOverduePayments = void 0;
+exports.applyFinesForOverdueBalances = exports.createMonthlyRentDebits = void 0;
 const prisma_1 = require("../generated/prisma");
+const transaction_service_1 = require("./transaction.service");
 const prisma = new prisma_1.PrismaClient();
-const applyFinesForOverduePayments = () => __awaiter(void 0, void 0, void 0, function* () {
+/**
+ * Creates a DEBIT transaction for the monthly rent for all active gas stations.
+ * This should be run on a schedule (e.g., on the 26th of each month).
+ */
+const createMonthlyRentDebits = () => __awaiter(void 0, void 0, void 0, function* () {
     const today = new Date();
-    const currentYear = today.getFullYear();
-    const currentMonth = today.getMonth() + 1; // JavaScript months are 0-indexed
-    // Determine the year and month for which payments are due
-    let dueYear = currentYear;
-    let dueMonth = currentMonth - 1;
-    if (dueMonth === 0) {
-        dueMonth = 12;
-        dueYear -= 1;
-    }
+    const year = today.getFullYear();
+    const month = today.getMonth() + 1;
     const gasStations = yield prisma.gasStation.findMany({
         include: {
             rents: {
@@ -32,71 +30,110 @@ const applyFinesForOverduePayments = () => __awaiter(void 0, void 0, void 0, fun
             },
         },
     });
+    let debitsCreated = 0;
+    for (const station of gasStations) {
+        const activeRent = station.rents[0];
+        if (!activeRent) {
+            continue;
+        }
+        // Check if a rent debit for this month already exists
+        const existingDebit = yield prisma.transaction.findFirst({
+            where: {
+                gasStationId: station.id,
+                type: prisma_1.TransactionType.DEBIT,
+                description: `Aluguer Mensal - ${month}/${year}`,
+            },
+        });
+        if (existingDebit) {
+            continue;
+        }
+        yield prisma.transaction.create({
+            data: {
+                gasStationId: station.id,
+                type: prisma_1.TransactionType.DEBIT,
+                amount: activeRent.amount,
+                description: `Aluguer Mensal - ${month}/${year}`,
+                date: today,
+            },
+        });
+        debitsCreated++;
+    }
+    console.log(`Created ${debitsCreated} monthly rent debits.`);
+    return { debitsCreated };
+});
+exports.createMonthlyRentDebits = createMonthlyRentDebits;
+/**
+ * Applies fines for overdue payments based on the current balance.
+ * This should be run on a schedule (e.g., daily after the 5th of the month).
+ */
+const applyFinesForOverdueBalances = () => __awaiter(void 0, void 0, void 0, function* () {
+    const today = new Date();
+    // Due date is the 5th of the current month. Fines can only be applied after this.
+    const dueDateThisMonth = new Date(today.getFullYear(), today.getMonth(), 6);
+    if (today < dueDateThisMonth) {
+        console.log("Not yet past the due date for this month. No fines will be applied.");
+        return { finesApplied: 0 };
+    }
+    const gasStations = yield prisma.gasStation.findMany();
     const fineConfigs = yield prisma.fineConfiguration.findMany({
         where: { isActive: true },
         orderBy: { daysAfterDueDate: 'asc' },
     });
     let finesApplied = 0;
-    let alreadyFined = 0;
-    let noRentFound = 0;
-    let paymentFound = 0;
     for (const station of gasStations) {
-        const activeRent = station.rents[0];
-        if (!activeRent) {
-            noRentFound++;
+        const balance = yield (0, transaction_service_1.getGasStationBalance)(station.id);
+        if (balance >= 0) {
+            continue; // Account is not in debt
+        }
+        // We need to determine which month's rent is overdue.
+        // Let's check for last month's rent debit.
+        const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        const lastMonthYear = lastMonth.getFullYear();
+        const lastMonthMonth = lastMonth.getMonth() + 1;
+        const rentDebit = yield prisma.transaction.findFirst({
+            where: {
+                gasStationId: station.id,
+                type: prisma_1.TransactionType.DEBIT,
+                description: `Aluguer Mensal - ${lastMonthMonth}/${lastMonthYear}`,
+            }
+        });
+        if (!rentDebit) {
+            // No rent debit found for last month, can't apply a fine for it.
             continue;
         }
-        const payment = yield prisma.payment.findUnique({
-            where: {
-                gasStationId_month_year: {
-                    gasStationId: station.id,
-                    month: dueMonth,
-                    year: dueYear,
-                },
-            },
-        });
-        if (payment) {
-            paymentFound++;
-            continue; // Payment was made
-        }
-        // Payment is overdue, calculate days late
-        // The due date is the 5th of the current month
-        const dueDate = new Date(currentYear, currentMonth - 1, 6); // Day 6, 00:00
-        if (today < dueDate) {
-            continue; // Not overdue yet
-        }
-        const daysOverdue = Math.floor((today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-        const applicableFineConfig = fineConfigs.find((config) => daysOverdue >= config.daysAfterDueDate);
+        const daysOverdue = Math.floor((today.getTime() - dueDateThisMonth.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        // Find the latest applicable fine configuration
+        const applicableFineConfig = fineConfigs
+            .filter(config => daysOverdue >= config.daysAfterDueDate)
+            .pop();
         if (!applicableFineConfig) {
             continue; // No fine rule for this level of delay
         }
-        const fineAmount = activeRent.amount * (applicableFineConfig.percentage / 100);
-        // Check if a fine for this specific overdue payment already exists
-        const existingFine = yield prisma.fine.findFirst({
+        // Check if a fine for this period has already been applied
+        const fineDescription = `Multa por atraso - ${lastMonthMonth}/${lastMonthYear}`;
+        const existingFine = yield prisma.transaction.findFirst({
             where: {
                 gasStationId: station.id,
-                reason: {
-                    contains: `Atraso de`,
-                },
-                createdAt: {
-                    gte: new Date(dueYear, dueMonth - 1, 1),
-                    lt: new Date(dueYear, dueMonth, 1),
-                },
+                type: prisma_1.TransactionType.DEBIT,
+                description: fineDescription,
             },
         });
         if (existingFine) {
-            alreadyFined++;
-            continue;
+            continue; // Fine already applied for this period
         }
-        yield prisma.fine.create({
+        const fineAmount = rentDebit.amount * (applicableFineConfig.percentage / 100);
+        yield prisma.transaction.create({
             data: {
-                amount: fineAmount,
-                reason: `Atraso de ${daysOverdue} dias no pagamento da renda de ${dueMonth}/${dueYear}`,
                 gasStationId: station.id,
+                type: prisma_1.TransactionType.DEBIT,
+                amount: fineAmount,
+                description: fineDescription,
+                date: today,
             },
         });
         finesApplied++;
     }
-    return { finesApplied, alreadyFined, noRentFound, paymentFound };
+    console.log(`Applied ${finesApplied} fines for overdue balances.`);
+    return { finesApplied };
 });
-exports.applyFinesForOverduePayments = applyFinesForOverduePayments;
+exports.applyFinesForOverdueBalances = applyFinesForOverdueBalances;

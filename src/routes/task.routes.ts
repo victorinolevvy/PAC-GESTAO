@@ -3,6 +3,6 @@ import * as taskController from '../controllers/task.controller';
 
 const router = Router();
 
-router.post('/apply-fines', taskController.applyFines);
+router.post('/run', taskController.runTasks);
 
 export default router;

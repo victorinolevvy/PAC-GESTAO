@@ -1,37 +1,4 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -42,15 +9,26 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.applyFines = void 0;
-const taskService = __importStar(require("../services/task.service"));
-const applyFines = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+exports.runTasks = void 0;
+const task_service_1 = require("../services/task.service");
+const runTasks = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const result = yield taskService.applyFinesForOverduePayments();
-        res.status(200).json(Object.assign({ message: 'Fine application process completed.' }, result));
+        console.log('Starting scheduled tasks...');
+        // It's better to separate these tasks if they have different schedules
+        // For now, running them together for demonstration
+        const rentResult = yield (0, task_service_1.createMonthlyRentDebits)();
+        console.log('Monthly rent debit task finished.');
+        const fineResult = yield (0, task_service_1.applyFinesForOverdueBalances)();
+        console.log('Apply fines task finished.');
+        res.status(200).json({
+            message: 'Scheduled tasks executed successfully.',
+            rentDebitsCreated: rentResult.debitsCreated,
+            finesApplied: fineResult.finesApplied
+        });
     }
     catch (error) {
-        res.status(500).json({ message: 'Failed to apply fines.', error: error.message });
+        console.error('Error running scheduled tasks:', error);
+        res.status(500).json({ message: 'Failed to execute scheduled tasks', error: error.message });
     }
 });
-exports.applyFines = applyFines;
+exports.runTasks = runTasks;

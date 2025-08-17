@@ -47,8 +47,7 @@ model GasStation {
   administrativePostId Int
   stationManagers      StationManager[]
   rents                Rent[]
-  payments             Payment[]
-  fines                Fine[]
+  transactions         Transaction[]
   fuelPrices           FuelPrice[]
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
@@ -72,7 +71,7 @@ model StationManager {
   managerId    Int
   startDate    DateTime
   endDate      DateTime?
-  payments     Payment[]
+  transactions Transaction[]
 
   @@unique([gasStationId, managerId, startDate])
 }
@@ -89,32 +88,24 @@ model Rent {
   @@unique([gasStationId, startDate])
 }
 
-model Payment {
-  id               Int            @id @default(autoincrement())
-  amount           Float
-  paymentDate      DateTime
-  month            Int
-  year             Int
-  gasStation       GasStation     @relation(fields: [gasStationId], references: [id])
-  gasStationId     Int
-  stationManager   StationManager @relation(fields: [stationManagerId], references: [id])
-  stationManagerId Int
-  fine             Fine?
-  paymentProofUrl  String?
-  createdAt        DateTime       @default(now())
-
-  @@unique([gasStationId, month, year])
+enum TransactionType {
+  DEBIT
+  CREDIT
 }
 
-model Fine {
-  id           Int     @id @default(autoincrement())
-  amount       Float
-  reason       String
-  payment      Payment? @relation(fields: [paymentId], references: [id])
-  paymentId    Int?     @unique
-  gasStation   GasStation @relation(fields: [gasStationId], references: [id])
-  gasStationId Int
-  createdAt    DateTime @default(now())
+model Transaction {
+  id               Int             @id @default(autoincrement())
+  gasStation       GasStation      @relation(fields: [gasStationId], references: [id])
+  gasStationId     Int
+  date             DateTime        @default(now())
+  type             TransactionType
+  description      String
+  amount           Float
+  paymentProofUrl  String?
+  stationManager   StationManager? @relation(fields: [stationManagerId], references: [id])
+  stationManagerId Int?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 }
 
 enum FuelType {

@@ -36,5 +36,5 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const taskController = __importStar(require("../controllers/task.controller"));
 const router = (0, express_1.Router)();
-router.post('/apply-fines', taskController.applyFines);
+router.post('/run', taskController.runTasks);
 exports.default = router;
