@@ -61,6 +61,7 @@ enum Role {
 model Manager {
   id              Int              @id @default(autoincrement())
   name            String
+  username        String           @unique
   email           String           @unique
   phone           String?
   password        String

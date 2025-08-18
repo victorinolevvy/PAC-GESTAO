@@ -1,9 +1,14 @@
 import { PrismaClient } from '../src/generated/prisma';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('Start seeding ...');
+
+  // Hash password
+  const password = 'password123';
+  const hashedPassword = await bcrypt.hash(password, 10);
 
   // Create Province
   const province = await prisma.province.create({
@@ -32,10 +37,14 @@ async function main() {
   const manager = await prisma.manager.create({
     data: {
       name: 'John Doe',
+      username: 'johndoe',
       email: 'john.doe@example.com',
       phone: '841234567',
+      password: hashedPassword,
     },
   });
+
+  console.log('Created manager with username: johndoe and password: password123');
 
   // Create GasStation
   const gasStation = await prisma.gasStation.create({
@@ -48,41 +57,13 @@ async function main() {
   // Create StationManager
   await prisma.stationManager.create({
     data: {
-      managerId: manager.id,
       gasStationId: gasStation.id,
+      managerId: manager.id,
       startDate: new Date(),
     },
   });
 
-  // Create Rent
-  await prisma.rent.create({
-    data: {
-        amount: 50000,
-        startDate: new Date(),
-        gasStationId: gasStation.id,
-    }
-  });
-
-  // Create Fine Configuration
-  await prisma.fineConfiguration.create({
-    data: {
-        daysAfterDueDate: 5,
-        percentage: 2,
-    }
-  });
-
-  // Create Fuel Price
-  await prisma.fuelPrice.create({
-    data: {
-        price: 86.97,
-        fuelType: "GASOLINE",
-        gasStationId: gasStation.id,
-    }
-  })
-
-
   console.log('Seeding finished.');
-  console.log(`Created gas station with ID: ${gasStation.id}`);
 }
 
 main()

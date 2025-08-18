@@ -19,10 +19,15 @@ export const registerManager = async (
 };
 
 export const loginManager = async (
-  credentials: Pick<Manager, 'email' | 'password'>
+  credentials: { username: string; password: string }
 ): Promise<{ token: string; manager: Omit<Manager, 'password'> } | null> => {
-  const manager = await prisma.manager.findUnique({
-    where: { email: credentials.email },
+  const manager = await prisma.manager.findFirst({
+    where: {
+      OR: [
+        { email: credentials.username },
+        { username: credentials.username },
+      ],
+    },
   });
 
   if (!manager || !(await bcrypt.compare(credentials.password, manager.password))) {

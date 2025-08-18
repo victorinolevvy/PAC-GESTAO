@@ -10,4 +10,16 @@ export class ProvinceService {
   async findAll(): Promise<Province[]> {
     return prisma.province.findMany();
   }
+
+  async findOneById(id: number): Promise<Province | null> {
+    return prisma.province.findUnique({ where: { id } });
+  }
+
+  async update(id: number, data: { name?: string }): Promise<Province | null> {
+    return prisma.province.update({ where: { id }, data });
+  }
+
+  async delete(id: number): Promise<Province | null> {
+    return prisma.province.delete({ where: { id } });
+  }
 }
