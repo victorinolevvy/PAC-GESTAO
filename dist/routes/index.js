@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.taskRoutes = exports.fineConfigurationRoutes = exports.reportRoutes = exports.transactionRoutes = exports.rentRoutes = exports.fuelPriceRoutes = exports.stationManagerRoutes = exports.managerRoutes = exports.gasStationRoutes = exports.administrativePostRoutes = exports.districtRoutes = exports.provinceRoutes = void 0;
+exports.authRoutes = exports.taskRoutes = exports.fineConfigurationRoutes = exports.reportRoutes = exports.transactionRoutes = exports.rentRoutes = exports.fuelPriceRoutes = exports.stationManagerRoutes = exports.managerRoutes = exports.gasStationRoutes = exports.administrativePostRoutes = exports.districtRoutes = exports.provinceRoutes = void 0;
 var province_routes_1 = require("./province.routes");
 Object.defineProperty(exports, "provinceRoutes", { enumerable: true, get: function () { return __importDefault(province_routes_1).default; } });
 var district_routes_1 = require("./district.routes");
@@ -28,3 +28,5 @@ var fineConfiguration_routes_1 = require("./fineConfiguration.routes");
 Object.defineProperty(exports, "fineConfigurationRoutes", { enumerable: true, get: function () { return __importDefault(fineConfiguration_routes_1).default; } });
 var task_routes_1 = require("./task.routes");
 Object.defineProperty(exports, "taskRoutes", { enumerable: true, get: function () { return __importDefault(task_routes_1).default; } });
+var auth_routes_1 = require("./auth.routes");
+Object.defineProperty(exports, "authRoutes", { enumerable: true, get: function () { return __importDefault(auth_routes_1).default; } });

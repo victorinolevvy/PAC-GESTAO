@@ -10,3 +10,4 @@ export { default as transactionRoutes } from './transaction.routes';
 export { default as reportRoutes } from './report.routes';
 export { default as fineConfigurationRoutes } from './fineConfiguration.routes';
 export { default as taskRoutes } from './task.routes';
+export { default as authRoutes } from './auth.routes';

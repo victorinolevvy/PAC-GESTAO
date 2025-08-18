@@ -2,7 +2,7 @@ import { PrismaClient, Manager } from '../generated/prisma';
 
 const prisma = new PrismaClient();
 
-export const createManager = async (data: { name: string; email: string; phone?: string }): Promise<Manager> => {
+export const createManager = async (data: Omit<Manager, 'id' | 'createdAt' | 'updatedAt' | 'stationManagers'>): Promise<Manager> => {
   return prisma.manager.create({
     data,
   });

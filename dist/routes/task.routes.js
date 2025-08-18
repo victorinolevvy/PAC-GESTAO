@@ -35,6 +35,8 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const taskController = __importStar(require("../controllers/task.controller"));
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const prisma_1 = require("../generated/prisma");
 const router = (0, express_1.Router)();
-router.post('/run', taskController.runTasks);
+router.post('/run', (0, auth_middleware_1.authorize)([prisma_1.Role.ADMIN]), taskController.runTasks);
 exports.default = router;

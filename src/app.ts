@@ -1,12 +1,17 @@
 import express from 'express';
-import { provinceRoutes, districtRoutes, administrativePostRoutes, gasStationRoutes, managerRoutes, stationManagerRoutes, fuelPriceRoutes, rentRoutes, transactionRoutes, reportRoutes, fineConfigurationRoutes, taskRoutes } from './routes';
+import { provinceRoutes, districtRoutes, administrativePostRoutes, gasStationRoutes, managerRoutes, stationManagerRoutes, fuelPriceRoutes, rentRoutes, transactionRoutes, reportRoutes, fineConfigurationRoutes, taskRoutes, authRoutes } from './routes';
 import uploadConfig from './config/multer';
+import { authenticate } from './middleware/auth.middleware';
 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 app.use('/files', express.static(uploadConfig.directory));
+
+app.use('/auth', authRoutes);
+
+app.use(authenticate);
 
 app.use('/provinces', provinceRoutes);
 app.use('/districts', districtRoutes);

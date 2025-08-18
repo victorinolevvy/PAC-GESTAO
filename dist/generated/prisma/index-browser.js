@@ -123,6 +123,8 @@ exports.Prisma.ManagerScalarFieldEnum = {
     name: 'name',
     email: 'email',
     phone: 'phone',
+    password: 'password',
+    role: 'role',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
@@ -182,6 +184,10 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
     first: 'first',
     last: 'last'
+};
+exports.Role = exports.$Enums.Role = {
+    ADMIN: 'ADMIN',
+    MANAGER: 'MANAGER'
 };
 exports.TransactionType = exports.$Enums.TransactionType = {
     DEBIT: 'DEBIT',

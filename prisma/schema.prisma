@@ -53,11 +53,18 @@ model GasStation {
   updatedAt            DateTime           @updatedAt
 }
 
+enum Role {
+  ADMIN
+  MANAGER
+}
+
 model Manager {
   id              Int              @id @default(autoincrement())
   name            String
   email           String           @unique
   phone           String?
+  password        String
+  role            Role             @default(MANAGER)
   stationManagers StationManager[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
